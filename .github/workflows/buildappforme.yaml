@@ -1,0 +1,82 @@
+name: BuildAppFor.me desktop
+
+# One desktop app for the whole of BuildAppFor.me, for Windows, macOS and Linux.
+# Lives on the `buildappforme` branch of the fork; `main` stays equal to tw93/Pake.
+on:
+  push:
+    branches: [buildappforme]
+    paths: [".github/workflows/buildappforme.yaml", "buildappforme/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP_URL: "https://buildappfor.me/apps"
+  APP_NAME: "BuildAppForMe"
+  APP_VERSION: "0.2.0"
+  # Every domain our apps live on: links between them stay in the app window.
+  SAFE_DOMAINS: "buildappfor.me,nokofy.com,inowara.com,meetpublish.com,radarfor.me,shopakt.com,astracia.com"
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js Environment
+        uses: ./.github/actions/setup-env
+        with:
+          mode: build
+
+      - name: Build CLI
+        run: pnpm run cli:build
+
+      - name: Setup mold linker
+        if: runner.os == 'Linux'
+        uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1
+
+      - name: Build App
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          node dist/cli.js "$APP_URL" \
+            --name "$APP_NAME" \
+            --icon buildappforme/icon.png \
+            --width 1360 --height 860 --min-width 960 --min-height 640 \
+            --app-version "$APP_VERSION" \
+            --no-restore-last-url \
+            --safe-domain "$SAFE_DOMAINS"
+
+      - name: Upload DMG (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v6
+        with:
+          name: BuildAppForMe-macOS
+          path: BuildAppForMe.dmg
+          retention-days: 7
+
+      - name: Upload DEB (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v6
+        with:
+          name: BuildAppForMe-Linux-deb
+          path: "*.deb"
+          retention-days: 7
+
+      - name: Upload MSI (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v6
+        with:
+          name: BuildAppForMe-Windows
+          path: BuildAppForMe.msi
+          retention-days: 7
