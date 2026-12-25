@@ -14,7 +14,7 @@ permissions:
 env:
   APP_URL: "https://buildappfor.me/apps"
   APP_NAME: "BuildAppForMe"
-  APP_VERSION: "0.2.0"
+  APP_VERSION: "0.3.0"
   # Every domain our apps live on: links between them stay in the app window.
   SAFE_DOMAINS: "buildappfor.me,nokofy.com,inowara.com,meetpublish.com,radarfor.me,shopakt.com,astracia.com"
 
@@ -52,6 +52,7 @@ jobs:
           node dist/cli.js "$APP_URL" \
             --name "$APP_NAME" \
             --icon buildappforme/icon.png \
+            --inject buildappforme/desktop.js \
             --width 1360 --height 860 --min-width 960 --min-height 640 \
             --app-version "$APP_VERSION" \
             --no-restore-last-url \
