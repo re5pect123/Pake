@@ -42,6 +42,13 @@
     return;
   }
 
+  // A WebView cannot replay an app launch POST in a new window.
+  if (page === hub + '/apps') {
+    for (const form of document.querySelectorAll('form[action^="/apps/"][action$="/open"][target="_blank"]')) {
+      form.removeAttribute('target');
+    }
+  }
+
   const products = [
     ['nokofy', 'https://tools.nokofy.com', '/nokofyseo/gsc', '/nokofyseo/gsc/connect'],
     ['inowara', 'https://app.inowara.com', '/nalog/integracije#gsc', '/nalog/integracije/gsc/connect']
